@@ -1,0 +1,41 @@
+// --- AOB PATCH ---
+// AOB: 51 80 79 0e 00 74
+// Expected: 74 (JE)
+// New:      EB (JMP)
+// Offset:   5
+// Result:   Forces the code to skip calculations and 
+//           jump directly to the zero-out return block at 00845F19.
+
+00845ED0 - 51                    - push ecx
+00845ED1 - 80 79 0E 00           - cmp byte ptr [ecx+0E],00 { 0 }
+00845ED5 - 74 42                 - je 00845F19                              // PATCH HERE: Change 74 to EB to force jump
+00845ED7 - 80 79 0C 00           - cmp byte ptr [ecx+0C],00 { 0 }
+00845EDB - 74 3C                 - je 00845F19
+00845EDD - 8B 41 28              - mov eax,[ecx+28]                         // Logic below is bypassed by EB patch
+00845EE0 - F3 0F10 08            - movss xmm1,[eax]
+00845EE4 - F3 0F10 05 98B4E700   - movss xmm0,[00E7B498] { (65535.00) }
+00845EEC - F3 0F59 C8            - mulss xmm1,xmm0
+00845EF0 - F3 0F2C D1            - cvttss2si edx,xmm1
+00845EF4 - 66 89 14 24           - mov [esp],dx
+00845EF8 - F3 0F10 48 04         - movss xmm1,[eax+04]
+00845EFD - F3 0F59 C8            - mulss xmm1,xmm0
+00845F01 - F3 0F2C C1            - cvttss2si eax,xmm1
+00845F05 - 8D 14 24              - lea edx,[esp]
+00845F08 - 66 89 44 24 02        - mov [esp+02],ax
+00845F0D - 8B 41 04              - mov eax,[ecx+04]
+00845F10 - 52                    - push edx
+00845F11 - 50                    - push eax
+00845F12 - E8 39624900           - call 00CDC150 { ->->79EB4850 }
+00845F17 - 59                    - pop ecx
+00845F18 - C3                    - ret
+00845F19 - 33 D2                 - xor edx,edx                              // PATCH TARGET: Execution forced here
+00845F1B - 33 C0                 - xor eax,eax
+00845F1D - 66 89 14 24           - mov [esp],dx
+00845F21 - 8D 14 24              - lea edx,[esp]
+00845F24 - 66 89 44 24 02        - mov [esp+02],ax
+00845F29 - 8B 41 04              - mov eax,[ecx+04]
+00845F2C - 52                    - push edx
+00845F2D - 50                    - push eax
+00845F2E - E8 1D624900           - call 00CDC150 { ->->79EB4850 }
+00845F33 - 59                    - pop ecx
+00845F34 - C3                    - ret
